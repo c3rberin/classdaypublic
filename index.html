@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="A live, day-only class schedule for section TS01.">
+  <title>Today’s Classes — TS01</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="TS01 today's classes">
+        <span class="brand-mark">T</span>
+        <span class="brand-copy"><strong>CLASSDAY</strong><small>SECTION TS01</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="live-indicator" aria-hidden="true"></span>
+        <span>LIVE SCHEDULE</span>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span>MANILA TIME</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="day-name">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-mark"></span> TODAY IN MANILA</p>
+          <h1 id="day-name">Today</h1>
+          <p id="date-line" class="date-line">Loading date…</p>
+        </div>
+        <div class="clock-card" aria-label="Current time in Manila">
+          <span class="clock-label">LOCAL TIME</span>
+          <time id="clock" class="clock">--:--:--</time>
+          <span class="clock-zone">Asia / Manila · PHT</span>
+        </div>
+      </section>
+
+      <section class="focus-card" aria-labelledby="focus-course-title">
+        <div class="focus-main">
+          <div class="focus-kicker">
+            <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="status-label">Checking schedule</span>
+          </div>
+          <div id="focus-content" class="focus-content">
+            <p class="focus-code" id="focus-code">TS01</p>
+            <h2 id="focus-course-title" class="focus-course-title">Loading today’s classes…</h2>
+            <p id="focus-detail" class="focus-detail">Schedule updates automatically.</p>
+          </div>
+          <div id="focus-actions" class="focus-actions"></div>
+        </div>
+        <div class="focus-timing">
+          <span id="countdown-label" class="countdown-label">UP NEXT</span>
+          <strong id="countdown" class="countdown">--:--</strong>
+          <div class="progress-meta">
+            <span id="progress-label">Progress to next class</span>
+            <span id="progress-value">0%</span>
+          </div>
+          <div id="progress-track" class="progress-track" role="progressbar" aria-label="Progress toward the next class" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="progress-fill" class="progress-fill"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="schedule-section" aria-labelledby="schedule-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow section-eyebrow">DAY VIEW</p>
+            <h2 id="schedule-title">Today’s classes</h2>
+          </div>
+          <span id="class-count" class="count-pill">—</span>
+        </div>
+        <p id="link-instructions" class="section-note">Select a course title to open its meeting, or add a link.</p>
+        <div id="schedule-list" class="schedule-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-mark" aria-hidden="true">—</span>
+          <p class="eyebrow">NOTHING ON THE TIMETABLE</p>
+          <h3>No classes today</h3>
+          <p id="empty-copy">There are no TS01 classes scheduled for today.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Times and day follow Asia/Manila (PHT).</span>
+      <span>Meeting links are saved in this browser only.</span>
+    </footer>
+  </div>
+
+  <dialog id="link-dialog" class="link-dialog" aria-labelledby="dialog-title">
+    <form id="link-form" class="dialog-card" novalidate>
+      <button type="button" id="dialog-close" class="dialog-close" aria-label="Close">×</button>
+      <p id="dialog-code" class="eyebrow dialog-eyebrow">COURSE LINK</p>
+      <h2 id="dialog-title">Add a meeting link</h2>
+      <p id="dialog-course-name" class="dialog-course-name"></p>
+      <label for="meeting-url">Meeting or class URL</label>
+      <input id="meeting-url" name="meeting-url" type="url" inputmode="url" autocomplete="url" placeholder="https://teams.microsoft.com/…" spellcheck="false">
+      <p class="input-hint">Use the full link, including https://. Teams, Zoom, and other meeting links work.</p>
+      <p id="link-error" class="link-error" role="alert" hidden>Please enter a valid link that starts with https:// or http://.</p>
+      <p class="storage-note">Saved on this device in this browser. Links are stored by course code.</p>
+      <div class="dialog-actions">
+        <button type="button" id="remove-link" class="button button-danger" hidden>Remove link</button>
+        <span class="dialog-spacer"></span>
+        <button type="button" id="dialog-cancel" class="button button-light">Cancel</button>
+        <button type="submit" class="button button-dark">Save link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
