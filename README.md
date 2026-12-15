@@ -1,4 +1,4 @@
-Classday
+Classday -> https://c3rberin.github.io/classdaypublic/
 
 A daily class schedule.
 
