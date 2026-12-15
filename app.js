@@ -15,7 +15,7 @@
     { code: 'CCS0007L', title: 'Computer Programming 2',                     type: 'LAB', units: 1, days: [4],    start: '10:00', end: '12:50', room: 'F1202' },
     { code: 'GED0001',  title: 'Specialized English Program 1',              type: '',    units: 3, days: [1, 4], start: '13:00', end: '14:50', room: 'F505' },
     { code: 'GED0015',  title: 'Physical Education 2',                       type: '',    units: 3, days: [2, 5], start: '13:00', end: '14:50', room: 'ONLINE' },
-    { code: 'GED0027',  title: 'Mathematics in the Modern World',            type: '',    units: 3, days: [2, 5], start: '07:00', end: '08:50', room: 'ONLINE' },
+    { code: 'GED0027',  title: 'Mathematics in the Modern World',            type: '',    units: 3, days: [2, 5], asyncDays: [2], start: '07:00', end: '08:50', room: 'ONLINE' },
     { code: 'GED0029',  title: 'Analytic Geometry with Calculus',            type: '',    units: 3, days: [1, 4], start: '07:00', end: '08:50', room: 'F607' },
     { code: 'NSTP1',    title: 'Civic Welfare Training Service 1',           type: 'NSTP',units: 0, days: [3],    start: '13:00', end: '17:00', room: 'E606' }
   ];
@@ -127,6 +127,7 @@
         ...course,
         date,
         dateOffset: offset,
+        isAsync: Array.isArray(course.asyncDays) && course.asyncDays.includes(date.weekday),
         startMs: manilaTimestamp(date, course.start),
         endMs: manilaTimestamp(date, course.end)
       }))
@@ -144,11 +145,13 @@
   function buildState(now) {
     const today = getManilaDateParts(now);
     const todayEvents = eventsForDateOffset(today, 0);
+    const todayLiveEvents = todayEvents.filter(event => !event.isAsync);
     const surrounding = getSurroundingEvents(today);
-    const active = todayEvents.find(event => now.getTime() >= event.startMs && now.getTime() < event.endMs) || null;
-    const nextToday = todayEvents.find(event => event.startMs > now.getTime()) || null;
-    const nextEvent = surrounding.find(event => event.startMs > now.getTime()) || null;
-    const previousEvent = surrounding
+    const liveSurrounding = surrounding.filter(event => !event.isAsync);
+    const active = todayLiveEvents.find(event => now.getTime() >= event.startMs && now.getTime() < event.endMs) || null;
+    const nextToday = todayLiveEvents.find(event => event.startMs > now.getTime()) || null;
+    const nextEvent = liveSurrounding.find(event => event.startMs > now.getTime()) || null;
+    const previousEvent = liveSurrounding
       .filter(event => event.endMs <= now.getTime())
       .sort((a, b) => b.endMs - a.endMs)[0] || null;
 
@@ -160,8 +163,11 @@
     } else if (nextToday) {
       mode = 'next';
       focusEvent = nextToday;
-    } else if (todayEvents.length > 0) {
+    } else if (todayLiveEvents.length > 0) {
       mode = 'done';
+      focusEvent = nextEvent;
+    } else if (todayEvents.length > 0) {
+      mode = 'async-only';
       focusEvent = nextEvent;
     } else {
       mode = 'clear';
@@ -188,7 +194,7 @@
     }
 
     return {
-      now, today, todayEvents, surrounding, active, nextToday, nextEvent,
+      now, today, todayEvents, todayLiveEvents, surrounding, active, nextToday, nextEvent,
       previousEvent, mode, focusEvent, progress: clamp(progress, 0, 1),
       countdownMs: Math.max(0, countdownMs), countdownLabel, progressLabel
     };
@@ -223,16 +229,19 @@
     return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
   }
 
-  function courseActionMarkup(course, focus = false) {
+  function courseActionMarkup(course, focus = false, isAsync = Boolean(course && course.isAsync)) {
     if (!course) return '<span class="focus-course-title">No upcoming classes</span>';
     const className = focus ? 'focus-course-title' : 'course-title';
     const buttonClass = focus ? 'focus-course-button' : 'course-title-button';
     const url = meetingLinks[course.code];
     const label = escapeHtml(course.title);
+    const actionKind = isAsync ? 'course link' : 'meeting link';
+    const openLabel = isAsync ? 'OPEN COURSE ↗' : 'OPEN LINK ↗';
+    const addLabel = isAsync ? 'ADD COURSE LINK +' : 'ADD LINK +';
     if (url) {
-      return `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open meeting for ${escapeHtml(course.title)}">${label}<span>OPEN ↗</span></a>`;
+      return `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${actionKind} for ${escapeHtml(course.title)}">${label}<span>${openLabel}</span></a>`;
     }
-    return `<button class="${buttonClass}" type="button" data-course-action="${escapeHtml(course.code)}" aria-label="Add a meeting link for ${escapeHtml(course.title)}">${label}<span>ADD LINK +</span></button>`;
+    return `<button class="${buttonClass}" type="button" data-course-action="${escapeHtml(course.code)}" aria-label="Add a ${actionKind} for ${escapeHtml(course.title)}">${label}<span>${addLabel}</span></button>`;
   }
 
   function editLinkMarkup(course) {
@@ -280,6 +289,13 @@
         detail: `${dateLabel} at ${timeLabel(event.start)} · ${room}`
       };
     }
+    if (state.mode === 'async-only') {
+      return {
+        label: 'NO LIVE CLASSES TODAY',
+        code: `NEXT LIVE CLASS · ${dateLabel} · ${event.code}`,
+        detail: `Today has asynchronous coursework. Next live class: ${dateLabel} at ${timeLabel(event.start)} · ${room}`
+      };
+    }
     return {
       label: 'NO CLASSES TODAY',
       code: `NEXT UP · ${dateLabel} · ${event.code}`,
@@ -312,6 +328,7 @@
 
   function eventState(event, state) {
     const now = state.now.getTime();
+    if (event.isAsync) return 'async';
     if (now >= event.startMs && now < event.endMs) return 'current';
     if (event.endMs <= now) return 'done';
     if (state.nextToday && event.startMs === state.nextToday.startMs) return 'next';
@@ -320,7 +337,7 @@
 
   function eventCardMarkup(event, state) {
     const status = eventState(event, state);
-    const labels = { current: 'NOW', next: 'UP NEXT', done: 'DONE', later: 'LATER' };
+    const labels = { current: 'NOW', next: 'UP NEXT', done: 'DONE', later: 'LATER', async: 'ASYNCH' };
     const room = event.room === 'ONLINE' ? 'ONLINE' : event.room;
     const type = event.type ? `<span class="course-type">${escapeHtml(event.type)}</span>` : '';
     return `
@@ -328,7 +345,7 @@
         <div class="event-time"><span class="event-time-label">TIME</span>${escapeHtml(rangeLabel(event))}</div>
         <div class="course-copy">
           <div class="course-meta"><span class="course-code">${escapeHtml(event.code)}</span>${type}${editLinkMarkup(event)}</div>
-          ${courseActionMarkup(event, false)}
+          ${courseActionMarkup(event, false, event.isAsync)}
         </div>
         <div class="event-room"><span class="room-label">${room === 'ONLINE' ? 'LOCATION' : 'ROOM'}</span><strong class="room-value">${escapeHtml(room)}</strong></div>
         <span class="event-state">${labels[status]}</span>

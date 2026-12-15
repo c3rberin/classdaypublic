@@ -249,6 +249,13 @@ h1 {
 .event-card:hover { border-color: #9a9a94; box-shadow: 0 6px 18px rgba(0,0,0,.04); transform: translateY(-1px); }
 .event-card.is-current { border-color: #111; box-shadow: inset 4px 0 0 #111; }
 .event-card.is-done { background: #eeeeeb; }
+.event-card.is-async { border-color: #c8c8c2; background: #e4e4e1; box-shadow: none; }
+.event-card.is-async:hover { border-color: #b7b7b1; box-shadow: none; }
+.event-card.is-async .event-time { color: #74746e; }
+.event-card.is-async .course-code { color: #898982; }
+.event-card.is-async .course-title, .event-card.is-async .course-title-button { color: #64645e; }
+.event-card.is-async .room-value { color: #70706a; }
+.event-card.is-async .event-state { border-color: #c2c2bc; background: #deded9; color: #65655f; }
 .event-time { grid-area: time; color: #353530; font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .025em; }
 .event-time-label { display: block; margin-bottom: 6px; color: #888882; font-size: 9px; }
 .course-copy { grid-area: course; min-width: 0; }
